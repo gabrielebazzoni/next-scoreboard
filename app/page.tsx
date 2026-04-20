@@ -17,6 +17,7 @@ export default function Page() {
   const [iconSrc, setIconSrc] = useState("/icon.ico")
   const [history, setHistory] = useState<any[]>([])
   const [edit, setEdit] = useState<boolean>(false)
+  const [sides, setSides] = useState<boolean>(false)
   useEffect(() => {
     if (scores) {
       setHomeName(scores.homeName)
@@ -27,6 +28,7 @@ export default function Page() {
       setGuestSets(scores.guestSets)
       setIconSrc(scores.image)
       setAppName(scores.name)
+      setSides(scores.sides == 0 ? false : true)
       // setHistory((prev) => {
       //   prev.push({
       //     home: homeScore,
@@ -58,6 +60,7 @@ export default function Page() {
         guestSets={guestSets}
         edit={edit}
         history={history}
+        sides={sides}
         onEditScore={async (side, type) => {
           switch (side) {
             case "home":

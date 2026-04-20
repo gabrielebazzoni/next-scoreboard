@@ -10,8 +10,9 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
-    "db:generate":"npx drizzle-kit generate",
-    "db:migration":"npx drizzle-kit migrate"
+    "db:generate": "npx drizzle-kit generate",
+    "db:migration": "npx drizzle-kit migrate",
+    "db:push": "npx drizzle-kit push"
   },
   "dependencies": {
     "@libsql/client": "^0.17.2",
