@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
 
+
 interface TopBarProps {
     edit?:              boolean
     onEditToggle?:      () => void
@@ -15,6 +16,7 @@ interface TopBarProps {
     iconSrc?:           string
     onIconChange?:      (dataUrl: string) => void
 }
+
 
 export default function TopBar({
     edit             = false,
@@ -42,13 +44,12 @@ export default function TopBar({
         e.target.value = ""
     }
 
-    // Tutte le misure scalano con la viewport — visibili da 360px a 4K
-    const iconSize   = "clamp(20px, 2.5vw, 72px)"
-    const fontSize   = "clamp(1rem, 2vw, 3.5rem)"
+    const iconSize   = "clamp(64px, 8vw, 180px)"
+    const fontSize   = "clamp(2.5rem, 6vw, 9rem)"
     const padding    = "clamp(0.5rem, 1.2vw, 2.5rem)"
     const gap        = "clamp(0.4rem, 0.8vw, 1.5rem)"
     const dotSize    = "clamp(0.4rem, 0.6vw, 1rem)"
-    const inputW     = "clamp(8rem, 16vw, 28rem)"
+    const inputW     = "clamp(14rem, 40vw, 70rem)"
 
     return (
         <div
@@ -69,8 +70,8 @@ export default function TopBar({
                 >
                     <Image
                         src={iconSrc}
-                        width={72}
-                        height={72}
+                        width={96}
+                        height={96}
                         alt="App icon"
                         className="rounded-sm block w-full h-full object-contain"
                     />
@@ -97,9 +98,9 @@ export default function TopBar({
                         className="text-center font-semibold tracking-wide"
                         style={{
                             fontSize,
-                            width:     inputW,
-                            height:    "auto",
-                            padding:   `clamp(0.25rem, 0.5vw, 0.75rem) clamp(0.5rem, 1vw, 1.5rem)`,
+                            width:   inputW,
+                            height:  "auto",
+                            padding: `clamp(0.25rem, 0.5vw, 0.75rem) clamp(0.5rem, 1vw, 1.5rem)`,
                         }}
                     />
                 ) : (
