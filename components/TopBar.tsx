@@ -9,21 +9,21 @@ import { cn } from "@/lib/utils"
 
 
 interface TopBarProps {
-    edit?:              boolean
-    onEditToggle?:      () => void
-    appName?:           string
-    onAppNameChange?:   (name: string) => void
-    iconSrc?:           string
-    onIconChange?:      (dataUrl: string) => void
+    edit?: boolean
+    onEditToggle?: () => void
+    appName?: string
+    onAppNameChange?: (name: string) => void
+    iconSrc?: string
+    onIconChange?: (dataUrl: string) => void
 }
 
 
 export default function TopBar({
-    edit             = false,
+    edit = false,
     onEditToggle,
-    appName          = "NextScoreboard",
+    appName = "NextScoreboard",
     onAppNameChange,
-    iconSrc          = "/icon.ico",
+    iconSrc = "/icon.ico",
     onIconChange,
 }: TopBarProps) {
     const [name, setName] = useState<string>(appName)
@@ -44,12 +44,12 @@ export default function TopBar({
         e.target.value = ""
     }
 
-    const iconSize   = "clamp(64px, 8vw, 180px)"
-    const fontSize   = "clamp(2.5rem, 6vw, 9rem)"
-    const padding    = "clamp(0.5rem, 1.2vw, 2.5rem)"
-    const gap        = "clamp(0.4rem, 0.8vw, 1.5rem)"
-    const dotSize    = "clamp(0.4rem, 0.6vw, 1rem)"
-    const inputW     = "clamp(14rem, 40vw, 70rem)"
+    const iconSize = "clamp(64px, 8vw, 180px)"
+    const fontSize = "clamp(2.5rem, 6vw, 9rem)"
+    const padding = "clamp(0.5rem, 1.2vw, 2.5rem)"
+    const gap = "clamp(0.4rem, 0.8vw, 1.5rem)"
+    const dotSize = "clamp(0.4rem, 0.6vw, 1rem)"
+    const inputW = "clamp(14rem, 40vw, 70rem)"
 
     return (
         <div
@@ -98,8 +98,8 @@ export default function TopBar({
                         className="text-center font-semibold tracking-wide"
                         style={{
                             fontSize,
-                            width:   inputW,
-                            height:  "auto",
+                            width: inputW,
+                            height: "auto",
                             padding: `clamp(0.25rem, 0.5vw, 0.75rem) clamp(0.5rem, 1vw, 1.5rem)`,
                         }}
                     />
@@ -125,7 +125,7 @@ export default function TopBar({
                         : "text-muted-foreground hover:text-foreground"
                 )}
                 style={{
-                    width:  `calc(${iconSize} * 1.4)`,
+                    width: `calc(${iconSize} * 1.4)`,
                     height: `calc(${iconSize} * 1.4)`,
                 }}
             >

@@ -29,12 +29,12 @@ export default function EditValue({
             onClick={onClick}
             className={cn("shrink-0 rounded-xl", compact ? "" : "w-full")}
             style={{
-                width:  compact ? btnSize : "100%",
+                width: compact ? btnSize : "100%",
                 height: btnSize,
             }}
         >
             {type === "add"
-                ? <Plus  style={{ width: iconSize, height: iconSize }} />
+                ? <Plus style={{ width: iconSize, height: iconSize }} />
                 : <Minus style={{ width: iconSize, height: iconSize }} />
             }
             <span className="sr-only">{type}</span>
