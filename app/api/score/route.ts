@@ -62,6 +62,7 @@ function checkScore(scores: ScoreRow, lastScores: ScoreRow) {
         && scores.name === lastScores.name
         && scores.homeName === lastScores.homeName
         && scores.guestName === lastScores.guestName
+        && scores.sides === lastScores.sides
     ) {
         return false
     }

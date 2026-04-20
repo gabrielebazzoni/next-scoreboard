@@ -1,11 +1,13 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Wrench } from "lucide-react"
+import { Wrench, RotateCcw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "./ui/alert-dialog"
+import { resetAll } from "@/db/score.queries"
 
 
 interface TopBarProps {
@@ -44,12 +46,25 @@ export default function TopBar({
         e.target.value = ""
     }
 
-    const iconSize = "clamp(64px, 8vw, 180px)"
-    const fontSize = "clamp(2.5rem, 6vw, 9rem)"
-    const padding = "clamp(0.5rem, 1.2vw, 2.5rem)"
-    const gap = "clamp(0.4rem, 0.8vw, 1.5rem)"
-    const dotSize = "clamp(0.4rem, 0.6vw, 1rem)"
-    const inputW = "clamp(14rem, 40vw, 70rem)"
+    const iconSize  = "clamp(64px, 8vw, 180px)"
+    const fontSize  = "clamp(2.5rem, 6vw, 9rem)"
+    const padding   = "clamp(0.5rem, 1.2vw, 2.5rem)"
+    const gap       = "clamp(0.4rem, 0.8vw, 1.5rem)"
+    const dotSize   = "clamp(0.4rem, 0.6vw, 1rem)"
+    const inputW    = "clamp(14rem, 40vw, 70rem)"
+
+    // Reset button: same height as the wrench button, proportional icon + label
+    const resetBtnSize  = `calc(${iconSize} * 1.4)`
+    const resetIconSize = "clamp(1.2rem, 2vw, 3.5rem)"
+    const resetFontSize = "clamp(0.6rem, 1vw, 1.6rem)"
+
+    const reset = async () => {
+        try {
+            await resetAll()
+        } catch {
+            console.log("Error reset all")
+        }
+    }
 
     return (
         <div
@@ -98,8 +113,8 @@ export default function TopBar({
                         className="text-center font-semibold tracking-wide"
                         style={{
                             fontSize,
-                            width: inputW,
-                            height: "auto",
+                            width:   inputW,
+                            height:  "auto",
                             padding: `clamp(0.25rem, 0.5vw, 0.75rem) clamp(0.5rem, 1vw, 1.5rem)`,
                         }}
                     />
@@ -113,33 +128,66 @@ export default function TopBar({
                 )}
             </div>
 
-            {/* ── Right — toggle edit ───────────────────────────── */}
-            <Button
-                variant={edit ? "secondary" : "ghost"}
-                size="icon"
-                onClick={onEditToggle}
-                className={cn(
-                    "relative shrink-0 transition-colors",
-                    edit
-                        ? "text-foreground"
-                        : "text-muted-foreground hover:text-foreground"
-                )}
-                style={{
-                    width: `calc(${iconSize} * 1.4)`,
-                    height: `calc(${iconSize} * 1.4)`,
-                }}
-            >
-                <Wrench style={{ width: iconSize, height: iconSize }} />
-
-                {/* Pallino indicatore edit mode */}
+            {/* ── Right — reset + toggle edit ──────────────────── */}
+            <div className="flex items-center" style={{ gap }}>
                 {edit && (
-                    <span
-                        className="absolute -right-0.5 -top-0.5 rounded-full bg-primary"
-                        style={{ width: dotSize, height: dotSize }}
-                    />
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button
+                                variant="destructive"
+                                className="relative flex flex-col items-center justify-center gap-0 rounded-xl"
+                                style={{
+                                    width:  resetBtnSize,
+                                    height: resetBtnSize,
+                                }}
+                            >
+                                <RotateCcw style={{ width: resetIconSize, height: resetIconSize }} />
+                                <span style={{ fontSize: resetFontSize, fontWeight: 600, letterSpacing: "0.05em" }}>
+                                    Reset
+                                </span>
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    Questo resetterà tutti i punteggi, i set e i nomi.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancella</AlertDialogCancel>
+                                <AlertDialogAction onClick={reset}>Sicuro</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                 )}
-                <span className="sr-only">{edit ? "Exit edit mode" : "Edit"}</span>
-            </Button>
+
+                <Button
+                    variant={edit ? "secondary" : "ghost"}
+                    size="icon"
+                    onClick={onEditToggle}
+                    className={cn(
+                        "relative shrink-0 transition-colors",
+                        edit
+                            ? "text-foreground"
+                            : "text-muted-foreground hover:text-foreground"
+                    )}
+                    style={{
+                        width:  `calc(${iconSize} * 1.4)`,
+                        height: `calc(${iconSize} * 1.4)`,
+                    }}
+                >
+                    <Wrench style={{ width: iconSize, height: iconSize }} />
+
+                    {edit && (
+                        <span
+                            className="absolute -right-0.5 -top-0.5 rounded-full bg-primary"
+                            style={{ width: dotSize, height: dotSize }}
+                        />
+                    )}
+                    <span className="sr-only">{edit ? "Exit edit mode" : "Edit"}</span>
+                </Button>
+            </div>
         </div>
     )
 }

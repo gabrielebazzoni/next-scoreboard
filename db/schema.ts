@@ -1,7 +1,7 @@
 /**
  * lib/db/schema.ts
  */
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
+import { integer, sqliteTable, text ,} from "drizzle-orm/sqlite-core"
 
 export const score = sqliteTable("score", {
     id: integer("id").primaryKey({ autoIncrement: true }),
@@ -13,6 +13,7 @@ export const score = sqliteTable("score", {
     guestSets: integer("guestSets").notNull().default(0),
     name: text("name").notNull().default("NextScoreboard"),
     image: text("image").notNull().default("/icon.ico"),
+    sides: integer("sides").default(1),
 })
 
 // Tipi inferiti da Drizzle — niente duplicazione manuale

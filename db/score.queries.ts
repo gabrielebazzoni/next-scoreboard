@@ -135,3 +135,21 @@ export async function updateTeamName(
     }
 
 }
+
+
+export async function resetAll(): Promise<ScoreRow | undefined> {
+    return db
+        .update(score)
+        .set({ homeScore: 0, guestScore: 0, homeName: "HOME", guestName: "GUEST", homeSets: 0, guestSets: 0, sides: 1 })
+        .returning()
+        .get()
+}
+
+export async function switchSides(): Promise<ScoreRow | undefined> {
+    const sides = (db.select().from(score).limit(1).all()[0]).sides
+    return db
+        .update(score)
+        .set({ sides: sides == 0 ? 1 : 0 })
+        .returning()
+        .get()
+}
