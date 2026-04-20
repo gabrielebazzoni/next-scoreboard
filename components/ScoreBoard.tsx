@@ -11,16 +11,21 @@ import { Side } from "@/types"
 import { resetScore } from "@/db/score.queries"
 import { Input } from "./ui/input"
 
+
 // ─── Constants ────────────────────────────────────────────────────
 
-const SETS_NEEDED = 3
 
-const CARD_FACE = "#f5f4f0"
-const CARD_BORDER = "rgba(0,0,0,0.12)"
+const SETS_NEEDED = 3
+// Pure white for maximum contrast in both light and dark mode
+const CARD_FACE = "#ffffff"
+const CARD_BORDER = "rgba(0,0,0,0.15)"
+
 
 // ─── Types ────────────────────────────────────────────────────────
 
+
 interface SetResult { home: number; guest: number; winner: Side }
+
 
 export interface ScoreBoardProps {
     homeTeam?: string
@@ -36,26 +41,24 @@ export interface ScoreBoardProps {
     guestColor?: string
     edit?: boolean
     onEditScore?: (side: Side, type: "add" | "remove") => void
-    onEditSet?: (side: Side, type: "add" | "remove") => void,
+    onEditSet?: (side: Side, type: "add" | "remove") => void
     onTeamNameChange?: (side: Side, name: string) => void
 }
 
+
 // ─── Keyframes ────────────────────────────────────────────────────
-// IMPORTANTE: perspective() NON va nei keyframes — va sul contenitore.
-// Metterla dentro rotateX causa jitter quando le card sono molto grandi.
+
 
 const STYLES = `
   @keyframes sb-out {
     0%   { transform: rotateX(0deg);   filter: brightness(1); }
     100% { transform: rotateX(-90deg); filter: brightness(0.45); }
   }
-
   @keyframes sb-in {
     0%   { transform: rotateX(90deg);  filter: brightness(0.5); }
     78%  { transform: rotateX(-5deg);  filter: brightness(1.05); }
     100% { transform: rotateX(0deg);   filter: brightness(1); }
   }
-
   @keyframes sb-fade-up {
     from { opacity: 0; transform: translateY(8px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -63,14 +66,16 @@ const STYLES = `
   .sb-fade-up { animation: sb-fade-up 0.28s ease both; }
 `
 
+
 // ─── CardFace ─────────────────────────────────────────────────────
+
 
 function CardFace({ digit, color, size }: { digit: number; color: string; size: string }) {
     return (
         <>
             <div style={{
                 position: "absolute", inset: 0,
-                background: "linear-gradient(to bottom, rgba(0,0,0,0.07) 0%, transparent 35%)",
+                background: "linear-gradient(to bottom, rgba(0,0,0,0.05) 0%, transparent 40%)",
                 borderRadius: "inherit",
                 pointerEvents: "none",
             }} />
@@ -91,7 +96,7 @@ function CardFace({ digit, color, size }: { digit: number; color: string; size: 
                 top: "50%",
                 left: 0, right: 0,
                 height: "2px",
-                background: "rgba(0,0,0,0.06)",
+                background: "rgba(0,0,0,0.08)",
                 zIndex: 3,
                 pointerEvents: "none",
             }} />
@@ -99,7 +104,9 @@ function CardFace({ digit, color, size }: { digit: number; color: string; size: 
     )
 }
 
+
 // ─── FlipCard ─────────────────────────────────────────────────────
+
 
 function FlipCard({ digit, color }: { digit: number; color: string }) {
     const [displayDigit, setDisplayDigit] = useState(digit)
@@ -133,18 +140,14 @@ function FlipCard({ digit, color }: { digit: number; color: string }) {
         if (t2Ref.current) clearTimeout(t2Ref.current)
     }, [])
 
-    // ── Dimensioni ────────────────────────────────────────────────
-    // min(vw, vh) impedisce overflow sia orizzontale che verticale
-    // su qualsiasi risoluzione (1080p → 4K → ultrawide)
-    const W = "clamp(5.5rem, min(15vw, 26vh), 99999px)"
-    const H = "clamp(7rem,   min(19vw, 33vh), 99999px)"
-    const FONT = "clamp(4rem,   min(13vw, 22vh), 99999px)"
+    const W = "clamp(6rem,   min(19vw, 34vh), 99999px)"
+    const H = "clamp(7.5rem, min(24vw, 42vh), 99999px)"
+    const FONT = "clamp(4.5rem, min(26vw, 46vh), 99999px)"
     const RADIUS = "clamp(0.5rem, 1vw, 2rem)"
     const HOLE_S = "clamp(0.5rem, 0.8vw, 1.8rem)"
     const HOLE_X = "clamp(0.6rem, 1.2vw, 2.5rem)"
     const HOLE_Y = "clamp(0.3rem, 0.6vw, 1.2rem)"
 
-    // perspective sul wrapper (NON nei keyframes): evita jitter con card grandi
     const shellStyle: React.CSSProperties = {
         position: "relative",
         width: W,
@@ -155,14 +158,12 @@ function FlipCard({ digit, color }: { digit: number; color: string }) {
         isolation: "isolate",
     }
 
-    // backfaceVisibility: "hidden" elimina il retro visibile durante il flip
-    // willChange: pre-alloca layer GPU (fondamentale su TV 4K)
     const baseStyle: React.CSSProperties = {
         position: "absolute",
         inset: 0,
         borderRadius: RADIUS,
         background: CARD_FACE,
-        border: `1px solid ${CARD_BORDER}`,
+        border: `2px solid ${CARD_BORDER}`,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -176,44 +177,44 @@ function FlipCard({ digit, color }: { digit: number; color: string }) {
 
     return (
         <div style={shellStyle}>
-
-            {/* Carta statica: translateZ(0) forza compositing layer separato */}
             <div style={{
                 ...baseStyle,
                 zIndex: 1,
-                boxShadow: "0 2px 8px rgba(0,0,0,0.14)",
                 transform: "translateZ(0)",
+                boxShadow: [
+                    "0 2px 0 rgba(0,0,0,0.12)",
+                    "0 4px 12px rgba(0,0,0,0.22)",
+                    "0 12px 40px rgba(0,0,0,0.18)",
+                    `0 0 0 1px ${CARD_BORDER}`,
+                ].join(", "),
             }}>
                 <CardFace digit={displayDigit} color={color} size={FONT} />
             </div>
 
-            {/* Foglio uscente */}
             {flipping && (
                 <div key={`out-${flipKey}`} style={{
                     ...baseStyle,
                     zIndex: 10,
-                    boxShadow: "0 4px 18px rgba(0,0,0,0.24)",
                     pointerEvents: "none",
+                    boxShadow: "0 4px 18px rgba(0,0,0,0.30)",
                     animation: "sb-out 0.27s cubic-bezier(0.42, 0, 1, 0.58) forwards",
                 }}>
                     <CardFace digit={prevRef.current} color={color} size={FONT} />
                 </div>
             )}
 
-            {/* Foglio entrante */}
             {flipping && (
                 <div key={`in-${flipKey}`} style={{
                     ...baseStyle,
                     zIndex: 9,
-                    boxShadow: "0 4px 18px rgba(0,0,0,0.20)",
                     pointerEvents: "none",
+                    boxShadow: "0 4px 18px rgba(0,0,0,0.26)",
                     animation: "sb-in 0.38s cubic-bezier(0.34, 1.4, 0.64, 1) 0.27s both",
                 }}>
                     <CardFace digit={digit} color={color} size={FONT} />
                 </div>
             )}
 
-            {/* Fori anelli */}
             {[{ left: HOLE_X }, { right: HOLE_X }].map((pos, i) => (
                 <div key={i} style={{
                     position: "absolute",
@@ -222,8 +223,8 @@ function FlipCard({ digit, color }: { digit: number; color: string }) {
                     width: HOLE_S,
                     height: HOLE_S,
                     borderRadius: "50%",
-                    background: "rgba(0,0,0,0.22)",
-                    boxShadow: "inset 0 1px 3px rgba(0,0,0,0.4)",
+                    background: "rgba(0,0,0,0.28)",
+                    boxShadow: "inset 0 1px 4px rgba(0,0,0,0.5)",
                     zIndex: 30,
                     pointerEvents: "none",
                 }} />
@@ -232,30 +233,44 @@ function FlipCard({ digit, color }: { digit: number; color: string }) {
     )
 }
 
+
 // ─── Score ────────────────────────────────────────────────────────
+
 
 function Score({ score, color }: { score: number; color: string }) {
     const tens = Math.floor(score / 10)
     const units = score % 10
 
     return (
-        <Card className="relative flex h-full w-full flex-1 flex-col items-center justify-center">
-            <div className="absolute inset-x-0 top-0 h-[3px] opacity-40" style={{ background: color }} />
+        <Card
+            className="relative flex h-full w-full flex-1 flex-col items-center justify-center overflow-hidden"
+            style={{
+                border: `2px solid color-mix(in srgb, ${color} 35%, hsl(var(--border)))`,
+                boxShadow: `0 0 0 1px hsl(var(--border)), 0 8px 32px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.06)`,
+                background: `color-mix(in srgb, ${color} 5%, hsl(var(--card)))`,
+            }}
+        >
+            <div
+                className="absolute inset-x-0 top-0"
+                style={{
+                    height: "clamp(4px, 0.5vw, 10px)",
+                    background: color,
+                    opacity: 0.9,
+                }}
+            />
             <CardContent
                 className="flex flex-col items-center justify-center w-full h-full"
                 style={{ padding: "clamp(0.75rem, 1.5vw, 2.5rem)" }}
             >
-                {/* Sbarra di montaggio */}
                 <div style={{
                     width: "clamp(10rem, 30vw, 60rem)",
                     height: "clamp(4px, 0.4vw, 10px)",
                     borderRadius: "999px",
-                    background: "hsl(var(--muted-foreground)/0.2)",
-                    boxShadow: "0 2px 6px rgba(0,0,0,0.18)",
+                    background: `color-mix(in srgb, ${color} 40%, transparent)`,
+                    boxShadow: `0 2px 8px ${color}44`,
                     marginBottom: "clamp(0.3rem, 0.6vw, 1.2rem)",
                 }} />
 
-                {/* Cifre */}
                 <div className="flex items-center" style={{ gap: "clamp(0.4rem, 0.8vw, 1.5rem)" }}>
                     <FlipCard digit={tens} color={color} />
                     <FlipCard digit={units} color={color} />
@@ -265,7 +280,9 @@ function Score({ score, color }: { score: number; color: string }) {
     )
 }
 
+
 // ─── EditValue ────────────────────────────────────────────────────
+
 
 function EditValue({ type, onClick, compact = false }: {
     type: "add" | "remove"; onClick?: () => void; compact?: boolean
@@ -283,17 +300,70 @@ function EditValue({ type, onClick, compact = false }: {
     )
 }
 
+
 // ─── Name ─────────────────────────────────────────────────────────
 
-function Name({ name, color, leading, edit, setName, onTeamNameChange, side }: { name: string; color: string; leading: boolean, edit: any, setName: any, onTeamNameChange: any, side: Side }) {
+/**
+ * Auto-fitting team name: scales font down so the full word always fits.
+ * Uses a ResizeObserver + ref to measure the container width, then picks
+ * the largest font size where the text still fits in one line.
+ */
+function Name({ name, color, leading, edit, setName, onTeamNameChange, side }: {
+    name: string; color: string; leading: boolean
+    edit: boolean; setName: (v: string) => void
+    onTeamNameChange?: (side: Side, name: string) => void
+    side: Side
+}) {
+    const containerRef = useRef<HTMLDivElement>(null)
+    const spanRef = useRef<HTMLSpanElement>(null)
+    const [fontSize, setFontSize] = useState<string>("clamp(1.5rem, min(5vw, 8vh), 99999px)")
+
+    useEffect(() => {
+        const container = containerRef.current
+        const span = spanRef.current
+        if (!container || !span) return
+
+        const fit = () => {
+            const maxW = container.clientWidth - 32   // 16px padding each side
+            const maxH = container.clientHeight - 16   // vertical padding
+            // Start from a large size and shrink until it fits
+            let size = Math.min(maxH * 0.75, maxW * 0.25, 200)
+            span.style.fontSize = size + "px"
+            while (size > 18 && (span.scrollWidth > maxW || span.scrollHeight > maxH)) {
+                size -= 1
+                span.style.fontSize = size + "px"
+            }
+            setFontSize(size + "px")
+        }
+
+        fit()
+        const ro = new ResizeObserver(fit)
+        ro.observe(container)
+        return () => ro.disconnect()
+    }, [name, edit])
+
     return (
         <Card
-            className={cn("flex w-full items-center justify-center transition-all duration-300", leading && "ring-1")}
-            style={leading ? { "--tw-ring-color": `color-mix(in srgb, ${color} 40%, transparent)` } as React.CSSProperties : {}}
+            className="flex w-full items-center justify-center transition-all duration-300 overflow-hidden"
+            style={{
+                border: leading
+                    ? `2px solid color-mix(in srgb, ${color} 70%, transparent)`
+                    : "2px solid hsl(var(--border))",
+                background: leading
+                    ? `color-mix(in srgb, ${color} 10%, hsl(var(--card)))`
+                    : "hsl(var(--card))",
+                boxShadow: leading
+                    ? `0 0 0 1px color-mix(in srgb, ${color} 30%, transparent), 0 4px 20px ${color}22`
+                    : "none",
+                height: "clamp(4rem, 14vh, 99999px)",
+                minHeight: 0,
+            }}
         >
-            <CardContent className="flex items-center justify-center" style={{
-                padding: "clamp(0.6rem, 1.2vw, 2rem) clamp(1rem, 3vw, 4rem)",
-            }}>
+            <CardContent
+                ref={containerRef}
+                className="flex w-full h-full items-center justify-center overflow-hidden"
+                style={{ padding: "clamp(0.4rem, 0.8vw, 1.5rem) clamp(0.6rem, 1.5vw, 3rem)" }}
+            >
                 {edit ? (
                     <Input
                         value={name}
@@ -301,30 +371,37 @@ function Name({ name, color, leading, edit, setName, onTeamNameChange, side }: {
                         onKeyDown={e => {
                             if (e.key === "Enter") onTeamNameChange?.(side, e.currentTarget.value)
                         }}
-                        className="text-center font-bold uppercase tracking-wide h-full"
+                        className="text-center font-black uppercase tracking-widest w-full"
                         style={{
-                            fontSize: "clamp(2rem, min(5vw, 8vh), 99999px)",
+                            fontSize: fontSize,
                             color: leading ? color : "hsl(var(--muted-foreground))",
+                            lineHeight: 1.1,
+                            height: "auto",
                         }}
                     />
                 ) : (
                     <span
-                        className="font-sans font-bold uppercase tracking-widest transition-colors duration-300"
+                        ref={spanRef}
+                        className="font-sans font-black uppercase tracking-widest transition-colors duration-300"
                         style={{
-                            fontSize: "clamp(2rem, min(5vw, 8vh), 99999px)",
-                            color: leading ? color : "hsl(var(--muted-foreground))",
+                            fontSize: fontSize,
+                            color: leading ? color : "hsl(var(--foreground))",
+                            lineHeight: 1.1,
+                            whiteSpace: "nowrap",
+                            display: "block",
                         }}
                     >
                         {name}
                     </span>
                 )}
-
             </CardContent>
         </Card>
     )
 }
 
+
 // ─── Team ─────────────────────────────────────────────────────────
+
 
 function Team({ children }: { children: React.ReactNode }) {
     return (
@@ -334,71 +411,100 @@ function Team({ children }: { children: React.ReactNode }) {
     )
 }
 
+
 // ─── SetPips ──────────────────────────────────────────────────────
 
+
 function SetPips({ won, color }: { won: number; color: string }) {
-    const size = "clamp(0.75rem, 1.2vw, 2.5rem)"
+    const size = "clamp(0.9rem, 1.6vw, 3rem)"
     return (
-        <div className="flex justify-center" style={{ gap: "clamp(0.3rem, 0.5vw, 1rem)" }}>
+        <div className="flex justify-center" style={{ gap: "clamp(0.4rem, 0.7vw, 1.2rem)" }}>
             {Array.from({ length: SETS_NEEDED }).map((_, i) => (
                 <div key={i} style={{
                     width: size,
                     height: size,
                     borderRadius: "50%",
                     transition: "all 0.3s",
-                    background: i < won ? color : "hsl(var(--muted))",
-                    opacity: i < won ? 0.85 : 1,
+                    background: i < won ? color : "hsl(var(--muted-foreground)/0.2)",
+                    border: i < won
+                        ? `2px solid color-mix(in srgb, ${color} 60%, transparent)`
+                        : "2px solid hsl(var(--border))",
+                    boxShadow: i < won ? `0 0 12px ${color}88, 0 0 4px ${color}` : "none",
                 }} />
             ))}
         </div>
     )
 }
 
+
 // ─── Sets ─────────────────────────────────────────────────────────
+
 
 function Sets({ homeSets, guestSets, history = [], homeColor, guestColor, edit, onEditSet }: {
     homeSets: number; guestSets: number; history?: SetResult[]
     homeColor: string; guestColor: string; edit?: boolean
     onEditSet?: (side: Side, type: "add" | "remove") => void
 }) {
+    const setsFontSize = "clamp(4rem, min(11vw, 22vh), 99999px)"
+
     return (
         <div className="flex shrink-0 flex-col items-center" style={{
             width: "clamp(180px, 18vw, 99999px)",
             gap: "clamp(0.4rem, 0.8vw, 1.5rem)",
         }}>
-            <Badge variant="outline" className="w-full justify-center rounded-xl uppercase text-muted-foreground"
+            <Badge
+                variant="outline"
+                className="w-full justify-center rounded-xl uppercase"
                 style={{
                     padding: "clamp(0.4rem, 0.6vw, 1rem) 0",
-                    fontSize: "clamp(0.55rem, 0.7vw, 1.2rem)",
+                    fontSize: "clamp(0.55rem, 0.8vw, 1.4rem)",
                     letterSpacing: "0.2em",
-                }}>
+                    border: "2px solid hsl(var(--border))",
+                    color: "hsl(var(--foreground))",
+                    fontWeight: 700,
+                }}
+            >
                 Best of {SETS_NEEDED * 2 - 1}
             </Badge>
 
-            <Card className="w-full overflow-hidden">
+            <Card
+                className="w-full overflow-hidden"
+                style={{
+                    border: "2px solid hsl(var(--border))",
+                    boxShadow: "0 0 0 1px hsl(var(--border)/0.5), 0 8px 32px rgba(0,0,0,0.2)",
+                    background: "hsl(var(--card))",
+                }}
+            >
                 <CardContent className="flex p-0">
-                    <div className="flex flex-1 flex-col items-center justify-center" style={{
-                        gap: "clamp(0.5rem, 0.8vw, 1.5rem)",
-                        padding: "clamp(0.75rem, 2vw, 3rem) clamp(0.5rem, 1.2vw, 2rem)",
-                    }}>
+                    <div
+                        className="flex flex-1 flex-col items-center justify-center"
+                        style={{
+                            gap: "clamp(0.5rem, 0.8vw, 1.5rem)",
+                            padding: "clamp(1rem, 2.5vw, 4rem) clamp(0.5rem, 1.2vw, 2rem)",
+                            background: `linear-gradient(160deg, color-mix(in srgb, ${homeColor} 18%, transparent) 0%, transparent 55%)`,
+                            borderRight: "1px solid hsl(var(--border))",
+                        }}
+                    >
                         {edit && <EditValue compact type="add" onClick={() => onEditSet?.("home", "add")} />}
                         <span className="font-sans font-black tabular-nums leading-none"
-                            style={{ fontSize: "clamp(3.5rem, min(8vw, 14vh), 99999px)", color: homeColor }}>
+                            style={{ fontSize: setsFontSize, color: homeColor }}>
                             {homeSets}
                         </span>
                         <SetPips won={homeSets} color={homeColor} />
                         {edit && <EditValue compact type="remove" onClick={() => onEditSet?.("home", "remove")} />}
                     </div>
 
-                    <Separator orientation="vertical" className="my-6 h-auto" />
-
-                    <div className="flex flex-1 flex-col items-center justify-center" style={{
-                        gap: "clamp(0.5rem, 0.8vw, 1.5rem)",
-                        padding: "clamp(0.75rem, 2vw, 3rem) clamp(0.5rem, 1.2vw, 2rem)",
-                    }}>
+                    <div
+                        className="flex flex-1 flex-col items-center justify-center"
+                        style={{
+                            gap: "clamp(0.5rem, 0.8vw, 1.5rem)",
+                            padding: "clamp(1rem, 2.5vw, 4rem) clamp(0.5rem, 1.2vw, 2rem)",
+                            background: `linear-gradient(200deg, color-mix(in srgb, ${guestColor} 18%, transparent) 0%, transparent 55%)`,
+                        }}
+                    >
                         {edit && <EditValue compact type="add" onClick={() => onEditSet?.("guest", "add")} />}
                         <span className="font-sans font-black tabular-nums leading-none"
-                            style={{ fontSize: "clamp(3.5rem, min(8vw, 14vh), 99999px)", color: guestColor }}>
+                            style={{ fontSize: setsFontSize, color: guestColor }}>
                             {guestSets}
                         </span>
                         <SetPips won={guestSets} color={guestColor} />
@@ -406,27 +512,43 @@ function Sets({ homeSets, guestSets, history = [], homeColor, guestColor, edit, 
                     </div>
                 </CardContent>
             </Card>
-            {edit && <Button onClick={async () => await resetScore()}>Reset Scores</Button>}
+
+            {edit && (
+                <Button
+                    variant="destructive"
+                    className="w-full rounded-xl"
+                    onClick={async () => await resetScore()}
+                    style={{
+                        fontSize: "clamp(0.8rem, 1.4vw, 2.5rem)",
+                        height: "clamp(2.5rem, 4.5vw, 8rem)",
+                    }}
+                >
+                    Reset Scores
+                </Button>
+            )}
+
             {history.map((s, i) => (
-                <Card key={i} className="sb-fade-up w-full" style={{ animationDelay: `${i * 40}ms` }}>
+                <Card key={i} className="sb-fade-up w-full"
+                    style={{ animationDelay: `${i * 40}ms`, border: "2px solid hsl(var(--border))" }}
+                >
                     <CardContent className="flex items-center justify-between" style={{
                         padding: "clamp(0.4rem, 0.8vw, 1.5rem) clamp(0.6rem, 1.2vw, 2rem)",
                     }}>
                         <span className="font-sans tabular-nums" style={{
                             fontSize: "clamp(1.2rem, 2vw, 4rem)",
-                            fontWeight: s.winner === "home" ? 700 : 400,
+                            fontWeight: s.winner === "home" ? 800 : 400,
                             color: s.winner === "home" ? homeColor : "hsl(var(--muted-foreground))",
-                            opacity: s.winner === "home" ? 1 : 0.4,
+                            opacity: s.winner === "home" ? 1 : 0.45,
                         }}>{s.home}</span>
-                        <Badge variant="secondary" style={{ fontSize: "clamp(0.5rem, 0.6vw, 1rem)", letterSpacing: "0.18em" }}
-                            className="uppercase">
+                        <Badge variant="secondary" className="uppercase font-bold"
+                            style={{ fontSize: "clamp(0.5rem, 0.6vw, 1rem)", letterSpacing: "0.18em" }}>
                             Set {i + 1}
                         </Badge>
                         <span className="font-sans tabular-nums" style={{
                             fontSize: "clamp(1.2rem, 2vw, 4rem)",
-                            fontWeight: s.winner === "guest" ? 700 : 400,
+                            fontWeight: s.winner === "guest" ? 800 : 400,
                             color: s.winner === "guest" ? guestColor : "hsl(var(--muted-foreground))",
-                            opacity: s.winner === "guest" ? 1 : 0.4,
+                            opacity: s.winner === "guest" ? 1 : 0.45,
                         }}>{s.guest}</span>
                     </CardContent>
                 </Card>
@@ -435,7 +557,9 @@ function Sets({ homeSets, guestSets, history = [], homeColor, guestColor, edit, 
     )
 }
 
+
 // ─── WinnerOverlay ────────────────────────────────────────────────
+
 
 function WinnerOverlay({ winner, homeColor, guestColor, onReset }: {
     winner: Side; homeColor: string; guestColor: string; onReset?: () => void
@@ -443,20 +567,28 @@ function WinnerOverlay({ winner, homeColor, guestColor, onReset }: {
     const color = winner === "home" ? homeColor : guestColor
     const name = winner === "home" ? "Home" : "Guest"
     return (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-8 rounded-xl bg-background/85 backdrop-blur-md">
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-8 rounded-xl bg-background/90 backdrop-blur-md">
             <div className="sb-fade-up flex flex-col items-center gap-3">
-                <span className="font-sans font-black uppercase tracking-tight"
-                    style={{ fontSize: "clamp(4rem, min(9vw, 16vh), 99999px)", color }}>
+                <span
+                    className="font-sans font-black uppercase tracking-tight"
+                    style={{ fontSize: "clamp(4rem, min(9vw, 16vh), 99999px)", color }}
+                >
                     {name}
                 </span>
-                <span className="uppercase text-muted-foreground"
-                    style={{ fontSize: "clamp(0.7rem, 1.2vw, 2rem)", letterSpacing: "0.3em" }}>
+                <span
+                    className="uppercase font-bold"
+                    style={{
+                        fontSize: "clamp(0.7rem, 1.2vw, 2rem)",
+                        letterSpacing: "0.3em",
+                        color: "hsl(var(--foreground))",
+                    }}
+                >
                     wins the match
                 </span>
             </div>
             {onReset && (
                 <Button variant="outline" size="lg" onClick={onReset}
-                    className="rounded-full px-10 uppercase tracking-widest text-xs">
+                    className="rounded-full px-10 uppercase tracking-widest text-xs font-bold">
                     New Match
                 </Button>
             )}
@@ -464,7 +596,9 @@ function WinnerOverlay({ winner, homeColor, guestColor, onReset }: {
     )
 }
 
+
 // ─── ScoreBoard ───────────────────────────────────────────────────
+
 
 export default function ScoreBoard({
     homeTeam = "Home",
@@ -483,13 +617,11 @@ export default function ScoreBoard({
     onEditSet,
     onTeamNameChange,
 }: ScoreBoardProps) {
-    const [homeName, setHomeName] = useState<string>(homeTeam);
-    const [guestName, setGuestName] = useState<string>(guestTeam);
+    const [homeName, setHomeName] = useState<string>(homeTeam)
+    const [guestName, setGuestName] = useState<string>(guestTeam)
 
-    useEffect(() => {
-        setHomeName(homeTeam)
-        setGuestName(guestTeam)
-    }, [homeTeam, guestTeam])
+    useEffect(() => setHomeName(homeTeam), [homeTeam])
+    useEffect(() => setGuestName(guestTeam), [guestTeam])
 
     const leading: Side | null =
         homeScore > guestScore ? "home" : guestScore > homeScore ? "guest" : null
@@ -497,30 +629,36 @@ export default function ScoreBoard({
     return (
         <>
             <style>{STYLES}</style>
-            <div className="relative flex h-full w-full items-center justify-center flex-10"
-                style={{ gap: "clamp(0.4rem, 0.8vw, 1.5rem)" }}>
-
+            <div
+                className="relative flex h-full w-full items-center justify-center"
+                style={{ gap: "clamp(0.4rem, 0.8vw, 1.5rem)" }}
+            >
                 {winner && (
                     <WinnerOverlay winner={winner} homeColor={homeColor} guestColor={guestColor} onReset={onReset} />
                 )}
 
                 <Team>
-                    <Name name={homeName} color={homeColor} leading={leading === "home"} edit={edit} onTeamNameChange={onTeamNameChange} setName={setHomeName} side={"home"} />
+                    <Name name={homeName} color={homeColor} leading={leading === "home"}
+                        edit={edit} setName={setHomeName} onTeamNameChange={onTeamNameChange} side="home" />
                     {edit && <EditValue type="add" onClick={() => onEditScore?.("home", "add")} />}
                     <Score score={homeScore} color={homeColor} />
                     {edit && <EditValue type="remove" onClick={() => onEditScore?.("home", "remove")} />}
                 </Team>
 
-                <Sets homeSets={homeSets} guestSets={guestSets} history={history}
-                    homeColor={homeColor} guestColor={guestColor} edit={edit} onEditSet={onEditSet} />
+                <Sets
+                    homeSets={homeSets} guestSets={guestSets}
+                    homeColor={homeColor} guestColor={guestColor}
+                    history={history} edit={edit}
+                    onEditSet={onEditSet}
+                />
 
                 <Team>
-                    <Name name={guestName} color={guestColor} leading={leading === "guest"} edit={edit} onTeamNameChange={onTeamNameChange} setName={setGuestName} side={"guest"} />
+                    <Name name={guestName} color={guestColor} leading={leading === "guest"}
+                        edit={edit} setName={setGuestName} onTeamNameChange={onTeamNameChange} side="guest" />
                     {edit && <EditValue type="add" onClick={() => onEditScore?.("guest", "add")} />}
                     <Score score={guestScore} color={guestColor} />
                     {edit && <EditValue type="remove" onClick={() => onEditScore?.("guest", "remove")} />}
                 </Team>
-
             </div>
         </>
     )
