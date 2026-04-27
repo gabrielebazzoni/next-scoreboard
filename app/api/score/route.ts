@@ -3,7 +3,7 @@ import { getFirstScore } from "@/db/score.queries"
 
 export const dynamic = "force-dynamic"
 
-const INTERVAL_MS = 1000
+const INTERVAL_MS = 250
 
 export async function GET() {
     const encoder = new TextEncoder()
